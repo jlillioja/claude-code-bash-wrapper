@@ -1,0 +1,27 @@
+[package]
+name = "claude-code-bash-wrapper"
+version = "0.1.0"
+edition = "2021"
+description = "A bash.exe for Claude Code on Windows that delivers Bash tool commands to Git Bash unchanged"
+license = "MIT"
+repository = "https://github.com/jlillioja/claude-code-bash-wrapper"
+publish = false
+
+# Built as bash.exe: Claude Code only accepts a CLAUDE_CODE_GIT_BASH_PATH whose file is named bash.exe or sh.exe.
+[[bin]]
+name = "bash"
+path = "src/main.rs"
+
+[dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_JobObjects",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+opt-level = "s"
+strip = true

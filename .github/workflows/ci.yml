@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup component add rustfmt clippy
+          rustup target add aarch64-pc-windows-msvc
+      - name: Format
+        run: cargo fmt --check
+      - name: Lint
+        run: cargo clippy --release --all-targets -- -D warnings
+      - name: Test (unit and end-to-end, against the runner's Git for Windows)
+        run: cargo test --release
+      - name: Installer test (Windows PowerShell 5.1)
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\install.Tests.ps1
+      - name: Installer test (PowerShell 7)
+        shell: pwsh
+        run: ./tests/install.Tests.ps1
+      - name: Build ARM64
+        run: cargo build --release --target aarch64-pc-windows-msvc
